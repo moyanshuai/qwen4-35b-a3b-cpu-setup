@@ -1,0 +1,10 @@
+# E2E NEW b13728  2026-12-27 15:30:45  pid=17416
+加载到健康: 83.9s
+热身: gen 11.8 t/s | prompt 6.17 t/s | draft 52/86
+第1轮: gen 22.49 t/s | prompt 16.57 t/s (71 tok) | gen 1250 tok | draft 756/984 | 墙钟 59.9s
+第2轮: gen 25.32 t/s | prompt 32.79 t/s (4 tok) | gen 1250 tok | draft 756/984 | 墙钟 49.5s
+第3轮: gen 25.31 t/s | prompt 36.96 t/s (4 tok) | gen 1250 tok | draft 756/984 | 墙钟 49.5s
+第4轮: gen 25.39 t/s | prompt 33.83 t/s (4 tok) | gen 1250 tok | draft 756/984 | 墙钟 49.3s
+第5轮: gen 25.3 t/s | prompt 35.78 t/s (4 tok) | gen 1250 tok | draft 756/984 | 墙钟 49.5s
+热态(3-5轮)均速: 25.33 t/s
+# DONE 15:36:37
