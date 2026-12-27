@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.2.0 — 2026-12-27
+
+- 文档双语化：新增 `README.en.md`、`docs/BENCHMARK.en.md`、`docs/TROUBLESHOOTING.en.md`；中文 README 与 docs 顶部增加语言切换链接。
+- 启动脚本 `configs/start-qwen4-64k.ps1` 默认候选路径统一为 `$HOME` / `%LOCALAPPDATA%`，移除盘符示例；模型查找补充 `%LOCALAPPDATA%\Ollama\models\blobs`。
+- 贡献指南说明中英文文档同步要求。
+
 ## v1.1.0 — 2026-12-27
 
 - 新增根目录 `deploy.ps1` / `deploy.bat` 一键部署脚本：

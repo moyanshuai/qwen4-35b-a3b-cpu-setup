@@ -1,5 +1,7 @@
 # 排障手册
 
+**简体中文** | [English](TROUBLESHOOTING.en.md)
+
 本页按“现象 → 原因 → 处理”组织，命令默认在 Windows PowerShell 中执行。
 
 ---

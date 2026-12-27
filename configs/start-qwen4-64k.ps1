@@ -14,7 +14,7 @@
   Qwen4-35B-A3B Q4_K_M 的 GGUF/blob 路径；也可通过 QWEN4_MODEL 指定。
 
 .EXAMPLE
-  pwsh -File .\start-qwen4-64k.ps1 -LlamaDir C:\llama.cpp
+  pwsh -File .\start-qwen4-64k.ps1 -LlamaDir $HOME\llama.cpp
 #>
 [CmdletBinding()]
 param(
@@ -39,9 +39,8 @@ function Resolve-LlamaDir {
     if ($env:QWEN4_LLAMA_DIR) { $candidates += $env:QWEN4_LLAMA_DIR }
     $candidates += @(
         (Join-Path (Split-Path $PSScriptRoot -Parent) 'llama.cpp'),
-        'C:\llama.cpp',
-        'D:\llama.cpp',
-        (Join-Path $HOME 'llama.cpp')
+        (Join-Path $HOME 'llama.cpp'),
+        (Join-Path $env:LOCALAPPDATA 'llama.cpp')
     )
     foreach ($dir in $candidates) {
         if ($dir -and (Test-Path -LiteralPath (Join-Path $dir 'llama-server.exe'))) {
@@ -59,7 +58,7 @@ function Resolve-ModelPath {
     if ($env:OLLAMA_MODELS) { $candidates += (Join-Path $env:OLLAMA_MODELS (Join-Path 'blobs' $ModelBlobName)) }
     $candidates += @(
         (Join-Path $HOME (Join-Path '.ollama\models\blobs' $ModelBlobName)),
-        (Join-Path 'D:\.ollama\blobs' $ModelBlobName)
+        (Join-Path $env:LOCALAPPDATA (Join-Path 'Ollama\models\blobs' $ModelBlobName))
     )
     foreach ($p in $candidates) {
         if ($p -and (Test-Path -LiteralPath $p)) {
