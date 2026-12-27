@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.1.0 — 2026-12-27
+
+- 新增根目录 `deploy.ps1` / `deploy.bat` 一键部署脚本：
+  - 检查物理内存与磁盘空间；
+  - 自动定位 Ollama，缺失时尝试用 `winget` 安装并确保服务启动；
+  - 自动拉取 `qwen4:35b-a3b-q4_K_M`（已存在则跳过）；
+  - 下载 CPU-only 的 `llama.cpp b13728` 并校验 SHA256；
+  - 调用 `configs/start-qwen4-64k.ps1` 启动 9081 并完成 96 token 热身。
+- README 增加「一键部署」章节与参数说明，仓库结构补充 `deploy.ps1` / `deploy.bat`。
+- 手动步骤中的模型/引擎路径示例改为 `$HOME` 相对写法。
+
 ## v1.0.0 — 2026-12-27
 
 - 首次发布：Qwen4-35B-A3B 纯 CPU 轻薄本配置指南。

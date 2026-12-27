@@ -4,6 +4,7 @@
 ![Backend](https://img.shields.io/badge/backend-llama.cpp%20b13728-2ea043)
 ![Decode](https://img.shields.io/badge/decode-25.33%20tok%2Fs-f0883e)
 ![Context](https://img.shields.io/badge/context-64K%20%2B%20MTP%20depth%202-8957e5)
+![Deploy](https://img.shields.io/badge/deploy-one--click%20Windows-2ea043)
 ![License](https://img.shields.io/badge/license-MIT-555)
 
 在**无独显轻薄本**上用**纯 CPU** 跑 Qwen4-35B-A3B（35B 总参 / 约 3B 激活 MoE）的完整配置：硬件基线、模型与引擎版本、每一行启动参数、实测数据、踩坑与回滚。
@@ -12,7 +13,40 @@
 >
 > **实测成绩**：**25.33 tok/s** 热态解码（Q4_K_M，64K 上下文，q8_0 KV，MTP depth 2，`-t 10`）· `pp512 84.35 tok/s` · `tg32 16.21 tok/s`（无 MTP 裸测）
 >
-> 只想跑起来：直接看[快速开始](#快速开始)。想核数据：看[实测数据](#实测数据)与 [`docs/BENCHMARK.md`](docs/BENCHMARK.md)。
+> 只想跑起来：直接看下方「一键部署」。想核数据：看[实测数据](#实测数据)与 [`docs/BENCHMARK.md`](docs/BENCHMARK.md)。
+
+---
+
+## 一键部署（Windows 10/11 x64）
+
+**要求**：Windows 10/11 x64、32GB 内存（建议双通道）、至少 45GB 可用 SSD、能访问 GitHub 与 Ollama 下载源。
+
+```powershell
+git clone https://github.com/moyanshuai/qwen4-35b-a3b-cpu-setup.git
+cd qwen4-35b-a3b-cpu-setup
+.\deploy.bat
+```
+
+不想装 Git：在仓库页点 **Code → Download ZIP**，解压后双击 `deploy.bat`。
+
+`deploy.ps1` 会自动完成：
+
+1. 检查物理内存与磁盘空间（不足会给出警告）；
+2. 定位 Ollama；找不到时尝试用 `winget` 安装 `Ollama.Ollama`，并确保服务已启动；
+3. 拉取 `qwen4:35b-a3b-q4_K_M`（约 36GB，已存在则跳过）；
+4. 下载 CPU-only 的 `llama.cpp b13728` 并校验 SHA256；
+5. 调用 `configs\start-qwen4-64k.ps1` 启动 9081，完成 96 token 热身并打印速度和草稿接受率。
+
+首次下载总耗时取决于网速，通常 30–60 分钟；之后再次启动通常几十秒。常用参数：
+
+```powershell
+.\deploy.bat -Port 9081 -Threads 10 -Context 65536 -DraftMax 2
+.\deploy.bat -LlamaDir "$HOME\llama.cpp"
+.\deploy.bat -NoStart          # 只准备模型和引擎，不启动服务
+.\deploy.bat -ForceLlama       # 强制重新下载/解压 llama.cpp
+```
+
+> 一键部署只针对 Windows x64（下载的是 `win-cpu-x64` 构建，依赖 Ollama Windows 版）。Linux / macOS 请按下方「快速开始」手动执行对应平台的 llama.cpp 构建。
 
 ---
 
@@ -41,7 +75,7 @@
 
 > **注意**：32GB 内存是硬门槛。模型 33.60 GiB > 31.1 GB 可用内存，靠 mmap + 页面文件运行；空闲内存低于 4GB 时速度会明显下降。若 Windows 只识别到 16GB，先看[排障](docs/TROUBLESHOOTING.md#windows-只看到-16gb-内存)，通常是核显共享显存/VGM 占了另一半。
 
-## 快速开始
+## 快速开始（手动分步）
 
 ### 1. 准备模型（Ollama 下载，llama.cpp 直接复用 blob）
 
@@ -56,13 +90,13 @@ ollama show qwen4:35b-a3b-q4_K_M --modelfile
 sha256-daea797ee6a0390bb39e5326cc8655400d2adaff038a9ef663991723546af1f5
 ```
 
-大小 36,078,191,648 字节（33.60 GiB）。Ollama 默认放在 `%USERPROFILE%\.ollama\models\blobs\`；如果设置过 `OLLAMA_MODELS`，则在 `<OLLAMA_MODELS>\blobs\`（例如 `D:\.ollama\blobs\`）。下面的启动脚本会自动在这两处寻找。
+大小 36,078,191,648 字节（33.60 GiB）。Ollama 默认放在 `%USERPROFILE%\.ollama\models\blobs\`；如果设置过 `OLLAMA_MODELS`，则在 `<OLLAMA_MODELS>\blobs\`。下面的启动脚本会自动在这两处寻找。
 
 ### 2. 准备 llama.cpp（CPU-only build）
 
 ```powershell
 curl.exe -L -o llama-b13728.zip https://github.com/ggml-org/llama.cpp/releases/download/b13728/llama-b13728-bin-win-cpu-x64.zip
-Expand-Archive .\llama-b13728.zip -DestinationPath C:\llama.cpp -Force
+Expand-Archive .\llama-b13728.zip -DestinationPath $HOME\llama.cpp -Force
 ```
 
 本仓库实测版本：`1.2.0-dev (build 13728, commit 3aac6b710)`，CPU backend 文件 `ggml-cpu-zen4.dll`。其它 CPU 上 llama.cpp 会自动加载匹配的 `ggml-cpu-*.dll`；这套参数（尤其 MTP 与 64K KV）建议用 b13728 或更新版本。
@@ -70,7 +104,7 @@ Expand-Archive .\llama-b13728.zip -DestinationPath C:\llama.cpp -Force
 ### 3. 启动
 
 ```powershell
-pwsh -File configs\start-qwen4-64k.ps1 -LlamaDir C:\llama.cpp
+pwsh -File configs\start-qwen4-64k.ps1 -LlamaDir $HOME\llama.cpp
 ```
 
 也可以把 `llama.cpp` 文件夹放在仓库目录的同级位置、或设置 `QWEN4_LLAMA_DIR` 环境变量后双击 `configs\start-qwen4-64k.bat`。脚本会：找模型 → 启动 `llama-server.exe` → 等 `/health` → 发 96 token 热身 → 打印速度和草稿接受率。默认端口 `9081`，模型别名 `Qwen4-35B-A3B`。
@@ -192,6 +226,8 @@ llama-server.exe
 ├── LICENSE
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
+├── deploy.ps1                # 一键部署：Ollama + 模型 + llama.cpp + 启动
+├── deploy.bat                # 双击包装
 ├── configs/
 │   ├── start-qwen4-64k.ps1   # 参数化启动 + 健康检查 + 热身
 │   └── start-qwen4-64k.bat   # 双击包装
@@ -207,8 +243,9 @@ llama-server.exe
 
 1. **纯 CPU 口径**：使用 CPU-only 版 llama.cpp，不传 `-ngl`，核显不参与计算。
 2. **内存**：建议 32GB 双通道 DDR5-5600 或更高；16GB 机器无法把 33.6 GiB 权重放进内存。
-3. **单机单次数据**：所有数字来自同一台 H365 笔记本，不同 BIOS、电源模式、后台负载、环境温度会有 ±3%–6% 波动。
-4. **模型许可**：Qwen4-35B-A3B 模型权重遵循其上游模型许可（Apache 2.0）；本仓库只包含配置与脚本，不包含权重。
+3. **一键部署仅支持 Windows x64**；Linux/macOS 请按手动步骤使用对应平台的 llama.cpp 构建。
+4. **单机单次数据**：所有数字来自同一台 H365 笔记本，不同 BIOS、电源模式、后台负载、环境温度会有 ±3%–6% 波动。
+5. **模型许可**：Qwen4-35B-A3B 模型权重遵循其上游模型许可（Apache 2.0）；本仓库只包含配置与脚本，不包含权重。
 
 ## License
 
