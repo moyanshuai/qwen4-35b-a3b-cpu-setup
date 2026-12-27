@@ -20,7 +20,7 @@
 
 这台机器只有 10 个物理核和 89.6 GB/s 的双通道 DDR5-5600，瓶颈是**内存带宽**，不是算力。Qwen4-35B-A3B 的 4-bit 权重约 33.6 GiB，每生成 1 个 token 要读约 1.8–2.1 GB 权重；所以配置只围绕三件事：**少读字节、少占内存、提高每次前向的产出**。
 
-- **Q4_K_M**：原版 Q4_K_M 的 MoE 专家层是 Q4_K（4.5 bpw），比 UD 动态量化的 Q5_K 专家层少读 22% 字节。实测 Q4_K_M 比 UD-Q4_K_M 去审查版快 17.5%（25.33 vs 19.95 量级），质量差距在困惑度误差范围内。
+- **Q4_K_M**：原版 Q4_K_M 的 MoE 专家层是 Q4_K（4.5 bpw），比 UD 动态量化的 Q5_K 专家层少读 22% 字节。2026-12-10 同场实测：原版 Q4_K_M 23.44 tok/s vs UD-Q4_K_M 去审查版 19.95 tok/s（+17.5%）；两者困惑度差异在误差范围内。
 - **llama.cpp b13728**：CPU-only 构建自动加载 `ggml-cpu-zen4.dll`（Zen 5 AVX-512）。相比 b12977，端到端 MTP 路径 +4.2%–4.6%；裸 `llama-bench` 持平。
 - **64K + q8_0 KV + `-fa auto`**：f16 KV 在 64K 会把权重挤出内存；q8_0 量化 KV 后 64K 是性价比拐点（KV 约 5–6 GB）。
 - **`--spec-type draft-mtp --spec-draft-n-max 2`**：MTP 草稿头直接从主 GGUF 创建，**不需要额外草稿文件**。深度 2 最优；本机 b13728 草稿接受率 756/984 = 76.8%，把 16.2 tok/s 的裸解码抬到 25.33 tok/s。
@@ -73,7 +73,7 @@ Expand-Archive .\llama-b13728.zip -DestinationPath C:\llama.cpp -Force
 pwsh -File configs\start-qwen4-64k.ps1 -LlamaDir C:\llama.cpp
 ```
 
-或直接把 `C:\llama.cpp` 放到仓库上一级目录、或设置 `QWEN4_LLAMA_DIR` 后双击 `configs\start-qwen4-64k.bat`。脚本会：找模型 → 启动 `llama-server.exe` → 等 `/health` → 发 96 token 热身 → 打印速度和草稿接受率。默认端口 `9081`，模型别名 `Qwen4-35B-A3B`。
+也可以把 `llama.cpp` 文件夹放在仓库目录的同级位置、或设置 `QWEN4_LLAMA_DIR` 环境变量后双击 `configs\start-qwen4-64k.bat`。脚本会：找模型 → 启动 `llama-server.exe` → 等 `/health` → 发 96 token 热身 → 打印速度和草稿接受率。默认端口 `9081`，模型别名 `Qwen4-35B-A3B`。
 
 OpenAI 兼容 API：
 
