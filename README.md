@@ -1,5 +1,7 @@
 # Qwen4-35B-A3B 纯 CPU 轻薄本配置指南
 
+**简体中文** | [English](README.en.md)
+
 ![Model](https://img.shields.io/badge/model-Qwen4--35B--A3B-2f6feb)
 ![Backend](https://img.shields.io/badge/backend-llama.cpp%20b13728-2ea043)
 ![Decode](https://img.shields.io/badge/decode-25.33%20tok%2Fs-f0883e)
@@ -202,7 +204,7 @@ llama-server.exe
 - DHH 的 38 tok/s 是 X 用户转述（[原帖](https://x.com/ivan_bezdomny/status/2129825194512359865)、[agihunt 收录](https://agihunt.info/p/1a24f34a4e66224316d1d0472b3)），**未披露量化、引擎、是否开启 MTP、上下文填充长度**，也不是本仓库复现的数据；「512K + vision」是能力描述，不代表 512K 填满时测得 38。
 - 本机 DDR5-5600 双通道的物理上限（4-bit、开 MTP）大约 **35–40 tok/s**；再往上需要 LPDDR5X-9600 / LPDDR6 / 256-bit 平台。
 
-更多公开记录对照见 [`docs/BENCHMARK.md`](docs/BENCHMARK.md#公开记录对照)。
+更多公开记录对照见 [`docs/BENCHMARK.md`](docs/BENCHMARK.md)。
 
 ## 常见坑
 
@@ -222,7 +224,8 @@ llama-server.exe
 
 ```text
 .
-├── README.md
+├── README.md                 # 简体中文
+├── README.en.md              # English
 ├── LICENSE
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
@@ -232,8 +235,8 @@ llama-server.exe
 │   ├── start-qwen4-64k.ps1   # 参数化启动 + 健康检查 + 热身
 │   └── start-qwen4-64k.bat   # 双击包装
 ├── docs/
-│   ├── BENCHMARK.md          # 完整实测、口径与公开记录对照
-│   └── TROUBLESHOOTING.md    # 踩坑与排查
+│   ├── BENCHMARK.md / BENCHMARK.en.md
+│   └── TROUBLESHOOTING.md / TROUBLESHOOTING.en.md
 └── data/
     ├── benchmarks.csv        # 机器可读的测速表
     └── raw/                  # 端到端原始输出
